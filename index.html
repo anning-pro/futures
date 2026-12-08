@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>沪锌量价分析 · 下一周期参考</title>
+<meta name="description" content="沪锌（上期所锌期货主力连续）量价波段分析仪表盘。首屏给出方向倾向和进场、止损、离场价位，下面是K线波段图、累计成交额进度，以及可展开的策略回测和量价规律。类似期货交易计划看板。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>沪锌 · 量价波段</h1>
+    <div id="quote" class="quote">加载数据中…</div>
+  </div>
+  <div class="actions">
+    <span id="src" class="src"></span>
+    <button id="refresh" title="在浏览器里直接从新浪财经拉取最新日线">更新数据</button>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="outlook">
+    <h2>下一步怎么做 <small>明日开盘起参考</small></h2>
+    <div id="outlookBody">计算中…</div>
+    <p class="disc">基于历史统计，不保证盈利。</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>K线与波段</h2>
+      <label class="small">标出交易
+        <select id="showTrades">
+          <option value="">不显示</option>
+          <option value="breakout">通道突破</option>
+          <option value="swing" selected>波段反转</option>
+          <option value="oidip">价跌仓增</option>
+        </select>
+      </label>
+    </div>
+    <div id="kline" class="chart tall"></div>
+    <p class="note">蓝线 = 波段（回撤 <span class="v-swingT"></span>% 算拐点），数字 = 该段成交额（亿）。</p>
+  </section>
+
+  <section class="card">
+    <h2>"1 万亿一个波段"进度</h2>
+    <div id="progress"></div>
+    <details>
+      <summary>历史波段图表与明细</summary>
+      <div class="grid2">
+        <div><div id="swingBars" class="chart"></div></div>
+        <div><div id="swingScatter" class="chart"></div></div>
+      </div>
+      <div id="swingTable" class="tablewrap"></div>
+    </details>
+  </section>
+
+  <details class="card fold">
+    <summary><h2>各策略现状与回测</h2></summary>
+    <div id="stratTable" class="tablewrap"></div>
+    <div id="btSummary" class="tablewrap"></div>
+    <div id="equity" class="chart"></div>
+    <details>
+      <summary>换参数还稳不稳</summary>
+      <div id="btSens" class="tablewrap"></div>
+    </details>
+    <details>
+      <summary>按年份</summary>
+      <div id="btYears" class="tablewrap"></div>
+    </details>
+    <details>
+      <summary>交易明细</summary>
+      <label class="small">策略 <select id="tradeSel">
+        <option value="breakout">通道突破</option>
+        <option value="swing">波段反转</option>
+        <option value="oidip">价跌仓增</option>
+      </select></label>
+      <div id="tradeList" class="tablewrap"></div>
+    </details>
+  </details>
+
+  <details class="card fold">
+    <summary><h2>量价规律</h2></summary>
+    <div class="grid2">
+      <div><div id="oiChart" class="chart"></div><div id="oiTable" class="tablewrap"></div></div>
+      <div><div id="amtChart" class="chart"></div><div id="inertia" class="tablewrap"></div></div>
+    </div>
+  </details>
+
+  <details class="card fold">
+    <summary><h2>参数</h2></summary>
+    <form id="params" class="params">
+      <label>统计起始日 <input name="from" type="date" value="2021-12-01"></label>
+      <label>波段阈值 % <input name="swingT" type="number" step="0.5" min="2" value="8"></label>
+      <label>一个波段成交额（亿） <input name="wave" type="number" step="500" value="10000"></label>
+      <label>方向 <select name="sides"><option value="both">多空都做</option><option value="long">只做多</option><option value="short">只做空</option></select></label>
+      <label>每笔成本（点） <input name="cost" type="number" step="1" value="10"></label>
+      <label>突破天数 N <input name="N" type="number" min="5" value="20"></label>
+      <label>离场天数 M <input name="M" type="number" min="3" value="10"></label>
+      <label>止损 ATR 倍数 <input name="atrK" type="number" step="0.5" min="0.5" value="2"></label>
+      <label>反转确认 % <input name="revT" type="number" step="0.5" min="2" value="8"></label>
+      <label>上一段成交额至少（亿） <input name="minAmt" type="number" step="1000" min="0" value="0"></label>
+      <label>价跌仓增持有天数 <input name="hold" type="number" min="1" value="5"></label>
+      <button type="button" id="reset">恢复默认</button>
+    </form>
+  </details>
+
+  <details class="card fold">
+    <summary><h2>说明</h2></summary>
+    <ul class="method">
+      <li>数据：新浪财经沪锌主力连续日线。成交额 = 成交量 × 5 吨 × 结算价。</li>
+      <li>三个策略：通道突破（破 N 日高低点进场）、波段反转（从极值回撤一定比例反手）、价跌仓增（收跌且增仓后做多几天）。</li>
+      <li>回测都按信号次日开盘成交，已扣成本；没处理换月价差，样本也不多。</li>
+    </ul>
+  </details>
+</main>
+<footer>仅为个人学习用的历史统计，不保证盈利，<b>不构成投资建议</b>。期货有杠杆，请设好止损。<br>参数改动只保存在你自己的浏览器里，不影响别人看到的页面。</footer>
+
+<script src="vendor/echarts.min.js"></script>
+<script src="analysis.js"></script>
+<script src="data/zn0.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
